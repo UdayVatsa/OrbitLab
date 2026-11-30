@@ -6,11 +6,14 @@ function App() {
   const orbitGroupRef = useRef(null);
   const PauseRef = useRef(null);
   const moonSpeedRef = useRef(null);
+  const orbitRadiusRef = useRef(3);  // Points towards the radius of orbit
+  const orbitRef = useRef(null); // Points towards the orbit itself
 
 
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
   const [moonSpeed, setMoonSpeed] = useState(1)
+  const [orbitRadius, setOrbitRadius] = useState(3);
 
   useEffect(() => {
 
@@ -70,20 +73,32 @@ function App() {
     });
 
     const satellite = new THREE.Mesh(satelliteGeometry, satelliteMaterial);
-    satellite.position.set(3, 0, 0); // Redundant can be removed as satellite will still start from this position
-
+    
 
     let angle = 0;
-    const orbitRadius = 3;
     const angularSpeed = 0.5;
 
-    // Creating orbit
-    const orbitGeometry = new THREE.CircleGeometry(orbitRadius, 100);
+    // Creating orbit of unit 1 and then scaling it
+    const points = [];
+
+    for (let i = 0; i <= 100; i++) {
+      const angle = (i / 100) * Math.PI * 2;
+
+      const x = Math.cos(angle);
+      const y = Math.sin(angle);
+
+      points.push(new THREE.Vector3(x, y, 0));
+
+    }
+
+    const orbitGeometry = new THREE.BufferGeometry().setFromPoints(points);
     const orbitMaterial = new THREE.LineBasicMaterial({
       color: 0xffffff
     });
     const orbit = new THREE.LineLoop(orbitGeometry, orbitMaterial);
     orbit.rotation.x = Math.PI / 2;
+    orbit.scale.setScalar(orbitRadiusRef.current);
+    orbitRef.current = orbit;
 
     // Creating Orbit Group
     const orbitGroup = new THREE.Group();
@@ -111,14 +126,15 @@ function App() {
     function animate() {
       animationId = requestAnimationFrame(animate);
       const delta = clock.getDelta();
-      
+
       if (!PauseRef.current) {
-        
+
         sphere.rotation.y += angularSpeed * delta;
+        const r = orbitRadiusRef.current;
 
         angle += angularSpeed * delta * moonSpeedRef.current;
-        satellite.position.x = orbitRadius * Math.cos(angle);
-        satellite.position.z = orbitRadius * Math.sin(angle);
+        satellite.position.x = r * Math.cos(angle);
+        satellite.position.z = r * Math.sin(angle);
       }
 
       renderer.render(scene, camera);
@@ -146,69 +162,89 @@ function App() {
 
   }, []);
 
-  // added now
+  // Implementation of Inclination slider
   useEffect(() => {
     if (orbitGroupRef.current) {
       orbitGroupRef.current.rotation.x = THREE.MathUtils.degToRad(inclination);
     }
   }, [inclination]);
 
-// Implementation of Pause button
-useEffect(() => {
-   PauseRef.current = pause;
-},[pause])
+  // Implementation of Pause button
+  useEffect(() => {
+    PauseRef.current = pause;
+  }, [pause])
 
-
+  
+  // Implementation of Speed slider
   useEffect(() => {
     moonSpeedRef.current = moonSpeed;
-  },[moonSpeed])
+  }, [moonSpeed])
+
+  // Trying to implement Orbit Radius changer
+  useEffect(() => {
+    orbitRadiusRef.current = orbitRadius;
+    if(orbitRef.current){
+      orbitRef.current.scale.setScalar(orbitRadius);
+    }
+  },[orbitRadius])
 
 
 
   // Return JSX of App component
   return (
-  <div className="app-container">
+    <div className="app-container">
 
-    <div className="control-panel">
-      <h2>ORBITLAB</h2>
+      <div className="control-panel">
+        <h2>ORBITLAB</h2>
 
-      <div className="control-group">
-        <label>Orbital Inclination: {inclination}°</label>
+        <div className="control-group">
+          <label>Orbital Inclination: {inclination}°</label>
 
-        <input
-          type="range"
-          min="0"
-          max="180"
-          value={inclination}
-          onChange={(e) =>
-            setInclination(Number(e.target.value))
-          }
-        />
+          <input
+            type="range"
+            min="0"
+            max="180"
+            value={inclination}
+            onChange={(e) =>
+              setInclination(Number(e.target.value))
+            }
+          />
+        </div>
+
+        <div className="control-group">
+          <label>Satellite Speed: {moonSpeed}x</label>
+
+          <input
+            type="range"
+            min="0"
+            max="5"
+            value={moonSpeed}
+            onChange={(e) =>
+              setMoonSpeed(Number(e.target.value))
+            }
+          />
+        </div>
+
+        <div>
+          <label>Orbit Radius: {orbitRadius}</label>
+          <input 
+            type="range" 
+            min = "2"
+            max = "10"
+            value={orbitRadius}
+            onChange={(e) => setOrbitRadius(Number(e.target.value))}
+            />
+        </div>
+
+        <button onClick={() => setPause(prev => !prev)}>
+          {pause ? "Resume" : "Pause"}
+        </button>
       </div>
 
-      <div className="control-group">
-        <label>Satellite Speed: {moonSpeed}x</label>
+      <div className="simulation-view" ref={mountRef} />
 
-        <input
-          type="range"
-          min="0"
-          max="5"
-          value={moonSpeed}
-          onChange={(e) =>
-            setMoonSpeed(Number(e.target.value))
-          }
-        />
-      </div>
-
-      <button onClick={() => setPause(prev => !prev)}>
-        {pause ? "Resume" : "Pause"}
-      </button>
     </div>
-
-    <div className="simulation-view" ref={mountRef} />
-
-  </div>
-);
+  );
 }
 
 export default App;
