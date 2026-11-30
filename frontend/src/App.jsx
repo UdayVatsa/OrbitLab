@@ -5,10 +5,12 @@ function App() {
   const mountRef = useRef(null);
   const orbitGroupRef = useRef(null);
   const PauseRef = useRef(null);
+  const moonSpeedRef = useRef(null);
 
 
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
+  const [moonSpeed, setMoonSpeed] = useState(1)
 
   useEffect(() => {
 
@@ -114,7 +116,7 @@ function App() {
         
         sphere.rotation.y += angularSpeed * delta;
 
-        angle += angularSpeed * delta;
+        angle += angularSpeed * delta * moonSpeedRef.current;
         satellite.position.x = orbitRadius * Math.cos(angle);
         satellite.position.z = orbitRadius * Math.sin(angle);
       }
@@ -157,29 +159,56 @@ useEffect(() => {
 },[pause])
 
 
+  useEffect(() => {
+    moonSpeedRef.current = moonSpeed;
+  },[moonSpeed])
+
+
 
   // Return JSX of App component
   return (
-    <div>
-      <input
-        type="range"
-        min="0"
-        max="180"
-        value={inclination}
-        onChange={(e) => setInclination(Number(e.target.value))}
-      />
+  <div className="app-container">
 
-      <p>Inclination: {inclination}°</p>
+    <div className="control-panel">
+      <h2>ORBITLAB</h2>
+
+      <div className="control-group">
+        <label>Orbital Inclination: {inclination}°</label>
+
+        <input
+          type="range"
+          min="0"
+          max="180"
+          value={inclination}
+          onChange={(e) =>
+            setInclination(Number(e.target.value))
+          }
+        />
+      </div>
+
+      <div className="control-group">
+        <label>Satellite Speed: {moonSpeed}x</label>
+
+        <input
+          type="range"
+          min="0"
+          max="5"
+          value={moonSpeed}
+          onChange={(e) =>
+            setMoonSpeed(Number(e.target.value))
+          }
+        />
+      </div>
+
       <button onClick={() => setPause(prev => !prev)}>
-        {pause ? "Resume":"Pause"}
+        {pause ? "Resume" : "Pause"}
       </button>
-
-      <div
-        ref={mountRef}
-        style={{ width: '100vw', height: '100vh' }}
-      />
     </div>
-  );
+
+    <div className="simulation-view" ref={mountRef} />
+
+  </div>
+);
 }
 
 export default App;
