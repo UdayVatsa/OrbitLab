@@ -12,7 +12,7 @@ function App() {
 
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
-  const [moonSpeed, setMoonSpeed] = useState(1)
+  const [moonSpeed, setMoonSpeed] = useState(3600)
   const [orbitRadius, setOrbitRadius] = useState(3);
 
   useEffect(() => {
@@ -73,10 +73,7 @@ function App() {
     });
 
     const satellite = new THREE.Mesh(satelliteGeometry, satelliteMaterial);
-    
 
-    let angle = 0;
-    const angularSpeed = 0.5;
 
     // Creating orbit of unit 1 and then scaling it
     const points = [];
@@ -121,6 +118,8 @@ function App() {
 
     let animationId;
     const clock = new THREE.Clock();
+    let angle = 0;
+    const earthAngularSpeed = 0.5;
 
 
     function animate() {
@@ -128,11 +127,14 @@ function App() {
       const delta = clock.getDelta();
 
       if (!PauseRef.current) {
+        
 
-        sphere.rotation.y += angularSpeed * delta;
+        sphere.rotation.y += earthAngularSpeed * delta;
         const r = orbitRadiusRef.current;
 
-        angle += angularSpeed * delta * moonSpeedRef.current;
+        const moonAngularSpeed = 0.001243 / (r **(3/2)); 
+
+        angle += moonAngularSpeed * delta * moonSpeedRef.current;
         satellite.position.x = r * Math.cos(angle);
         satellite.position.z = r * Math.sin(angle);
       }
@@ -174,7 +176,7 @@ function App() {
     PauseRef.current = pause;
   }, [pause])
 
-  
+
   // Implementation of Speed slider
   useEffect(() => {
     moonSpeedRef.current = moonSpeed;
@@ -183,10 +185,10 @@ function App() {
   // Trying to implement Orbit Radius changer
   useEffect(() => {
     orbitRadiusRef.current = orbitRadius;
-    if(orbitRef.current){
+    if (orbitRef.current) {
       orbitRef.current.scale.setScalar(orbitRadius);
     }
-  },[orbitRadius])
+  }, [orbitRadius])
 
 
 
@@ -216,8 +218,8 @@ function App() {
 
           <input
             type="range"
-            min="0"
-            max="5"
+            min="3600"
+            max="7200"
             value={moonSpeed}
             onChange={(e) =>
               setMoonSpeed(Number(e.target.value))
@@ -227,13 +229,13 @@ function App() {
 
         <div>
           <label>Orbit Radius: {orbitRadius}</label>
-          <input 
-            type="range" 
-            min = "2"
-            max = "10"
+          <input
+            type="range"
+            min="2"
+            max="10"
             value={orbitRadius}
             onChange={(e) => setOrbitRadius(Number(e.target.value))}
-            />
+          />
         </div>
 
         <button onClick={() => setPause(prev => !prev)}>
