@@ -2,18 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 function App() {
+  const EARTH_RADIUS_KM = 6371;
   const mountRef = useRef(null);
   const orbitGroupRef = useRef(null);
   const PauseRef = useRef(null);
   const moonSpeedRef = useRef(null);
-  const orbitRadiusRef = useRef(3);  // Points towards the radius of orbit
+  const orbitRadiusRef = useRef(1 + (500 / EARTH_RADIUS_KM));  // Points towards the radius of orbit
   const orbitRef = useRef(null); // Points towards the orbit itself
 
 
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
   const [moonSpeed, setMoonSpeed] = useState(3600)
-  const [orbitRadius, setOrbitRadius] = useState(3);
+  // const [orbitRadius, setOrbitRadius] = useState(3);  // lets see if they are of any use when altitude comes into play. Remove them, they are of no use
+  const [altitude, setAltitude] = useState(500);
+
 
   useEffect(() => {
 
@@ -182,13 +185,14 @@ function App() {
     moonSpeedRef.current = moonSpeed;
   }, [moonSpeed])
 
-  // Trying to implement Orbit Radius changer
+  // Trying to implement Orbit Radius changer. (modiying it, due to intro of altitude)
   useEffect(() => {
+    const orbitRadius = 1 + (altitude / EARTH_RADIUS_KM);
     orbitRadiusRef.current = orbitRadius;
     if (orbitRef.current) {
       orbitRef.current.scale.setScalar(orbitRadius);
     }
-  }, [orbitRadius])
+  }, [altitude])
 
 
 
@@ -228,13 +232,13 @@ function App() {
         </div>
 
         <div>
-          <label>Orbit Radius: {orbitRadius}</label>
+          <label>Altitude: {altitude}</label>    
           <input
             type="range"
-            min="2"
-            max="10"
-            value={orbitRadius}
-            onChange={(e) => setOrbitRadius(Number(e.target.value))}
+            min="200"
+            max="2000"
+            value={altitude}
+            onChange={(e) => setAltitude(Number(e.target.value))}
           />
         </div>
 
