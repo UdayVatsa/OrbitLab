@@ -28,7 +28,7 @@ function App() {
   const orbitalVelocity = Math.sqrt(EARTH_MU / orbitRadiusKm);
   const timePeriod = (2 * Math.PI * orbitRadiusKm) / orbitalVelocity;
   const timePeriodMinutes = timePeriod / 60;
-
+  const simulatedOrbitTime = (timePeriodMinutes / 60) / (satelliteSpeed / 3600);
 
   useEffect(() => {
 
@@ -293,7 +293,7 @@ function App() {
         </div>
 
         <div className="control-group">
-          <label>Satellite Speed: {satelliteSpeed}x</label>
+          <label>Simulation Speed: {satelliteSpeed}x</label>
 
           <input
             type="range"
@@ -319,6 +319,7 @@ function App() {
 
         <p>Orbital Velocity: {orbitalVelocity.toFixed(2)} km/s</p>
         <p>Orbital Period: {timePeriodMinutes.toFixed(2)} minutes</p>
+        <p>Simulated Orbital Period: {simulatedOrbitTime.toFixed(2)} seconds</p>
 
         <button onClick={() => setPause(prev => !prev)}>
           {pause ? "Resume" : "Pause"}
