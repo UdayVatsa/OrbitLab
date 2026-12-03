@@ -30,12 +30,12 @@ function App() {
 
   const orbitRadiusKm = altitude + EARTH_RADIUS_KM;
   const orbitalVelocity = Math.sqrt(EARTH_MU);
-  const timePeriod = (2 * Math.PI * orbitRadiusKm) / orbitalVelocity;
-  const timePeriodMinutes = timePeriod / 60;
-  const simulatedOrbitTime = (timePeriodMinutes / 60) / (simulation / 3600);
 
   const semiMajorAxis = orbitRadiusKm / (1 - eccentricity);   //a
   const specificAngularMomentum = Math.sqrt(EARTH_MU * semiMajorAxis * (1 - eccentricity ** 2)); //h
+  const timePeriod = (2 * Math.PI) * Math.sqrt((semiMajorAxis) ** 3 / EARTH_MU);
+  const timePeriodMinutes = timePeriod / 60;
+  const simulatedOrbitTime = (timePeriodMinutes / 60) / (simulation / 3600);
 
 
 
