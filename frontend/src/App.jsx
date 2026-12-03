@@ -9,26 +9,35 @@ function App() {
   const EARTH_RADIUS_KM = 6371;
   const EARTH_MU = 398600.4418; // km³/s²  
 
-  const mountRef = useRef(null);
-  const orbitGroupRef = useRef(null);
-  const PauseRef = useRef(null);
-  const satelliteSpeedRef = useRef(null);
-  const orbitRadiusRef = useRef(1 + (500 / EARTH_RADIUS_KM));  // Points towards the radius of orbit
-  const orbitRef = useRef(null); // Points towards the orbit itself
-  const satelliteAngularSpeedRef = useRef(null);
+  const mountRef = useRef(null);            // DOM element, filled on mount
+  const orbitGroupRef = useRef(null);       // Three.js object, filled in the effect
+  const PauseRef = useRef(false);
+  const simulationRef = useRef(3600);
+  const orbitRadiusRef = useRef(1 + (500 / EARTH_RADIUS_KM));
+  const orbitRef = useRef(null);            // Three.js object, filled in the effect
+  const satelliteAngularSpeedRef = useRef(0);
+  const semiMajorAxisRef = useRef(500 + EARTH_RADIUS_KM);                   // a = rp / (1 - 0)
+  const specificAngularMomentumRef = useRef(Math.sqrt(EARTH_MU * (500 + EARTH_RADIUS_KM))); // h with e = 0
+  const eccentricityRef = useRef(0);
 
 
 
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
-  const [satelliteSpeed, setSatelliteSpeed] = useState(3600)
-  // const [orbitRadius, setOrbitRadius] = useState(3);  // lets see if they are of any use when altitude comes into play. Remove them, they are of no use
+  const [simulation, setSimulation] = useState(3600)
   const [altitude, setAltitude] = useState(500);
+  const [eccentricity, setEccentricity] = useState(0);
+
   const orbitRadiusKm = altitude + EARTH_RADIUS_KM;
-  const orbitalVelocity = Math.sqrt(EARTH_MU / orbitRadiusKm);
+  const orbitalVelocity = Math.sqrt(EARTH_MU);
   const timePeriod = (2 * Math.PI * orbitRadiusKm) / orbitalVelocity;
   const timePeriodMinutes = timePeriod / 60;
-  const simulatedOrbitTime = (timePeriodMinutes / 60) / (satelliteSpeed / 3600);
+  const simulatedOrbitTime = (timePeriodMinutes / 60) / (simulation / 3600);
+
+  const semiMajorAxis = orbitRadiusKm / (1 - eccentricity);   //a
+  const specificAngularMomentum = Math.sqrt(EARTH_MU * semiMajorAxis * (1 - eccentricity ** 2)); //h
+
+
 
   useEffect(() => {
 
@@ -162,7 +171,6 @@ function App() {
     });
     const orbit = new THREE.LineLoop(orbitGeometry, orbitMaterial);
     orbit.rotation.x = Math.PI / 2;
-    orbit.scale.setScalar(orbitRadiusRef.current);
     orbitRef.current = orbit;
 
     // Creating Orbit Group
@@ -201,13 +209,14 @@ function App() {
 
 
         sphere.rotation.y += earthAngularSpeed * delta;
-        const r = orbitRadiusRef.current;
+        const r = (semiMajorAxisRef.current * (1 - eccentricityRef.current ** 2)) / (1 - (eccentricityRef.current * Math.cos(angle)));
+        const rEllipse = r / EARTH_RADIUS_KM;
 
+        const angularVelocity = specificAngularMomentumRef.current / (r ** 2);
 
-
-        angle += satelliteAngularSpeedRef.current * delta * satelliteSpeedRef.current;
-        satellite.position.x = r * Math.cos(angle);
-        satellite.position.z = r * Math.sin(angle);
+        angle += angularVelocity * delta * simulationRef.current
+        satellite.position.x = rEllipse * Math.cos(angle);
+        satellite.position.z = rEllipse * Math.sin(angle);
       }
       controls.update();
       renderer.render(scene, camera);
@@ -252,21 +261,41 @@ function App() {
 
   // Implementation of Speed slider.   // hook 4
   useEffect(() => {
-    satelliteSpeedRef.current = satelliteSpeed;
-  }, [satelliteSpeed])
+    simulationRef.current = simulation;
+  }, [simulation])
 
-  // Implementation of Rotation Change and orbit Radius Change
+
+
+
+  // Implementation of Elliptical Orbit
   useEffect(() => {
-    // orbit Radius change
-    const orbitRadius = 1 + (altitude / EARTH_RADIUS_KM); // It is in three.js units
-    orbitRadiusRef.current = orbitRadius;
-    if (orbitRef.current) {
-      orbitRef.current.scale.setScalar(orbitRadius);
-    }
-    // Rotation Change
-    satelliteAngularSpeedRef.current = orbitalVelocity / orbitRadiusKm;
-  }, [altitude])
+    const points = [];
+    semiMajorAxisRef.current = semiMajorAxis;
+    specificAngularMomentumRef.current = specificAngularMomentum;
+    eccentricityRef.current = eccentricity;
+    for (let i = 0; i <= 100; i++) {
 
+      const angle = (i / 100) * Math.PI * 2;
+
+      const r = (semiMajorAxis * (1 - eccentricity ** 2)) / (1 - (eccentricity * Math.cos(angle)));
+      const rEllipse = r / EARTH_RADIUS_KM;
+
+      const x = rEllipse * Math.cos(angle);
+      const y = rEllipse * Math.sin(angle);
+
+      points.push(new THREE.Vector3(x, y, 0));
+    }
+
+    const newGeometry = new THREE.BufferGeometry().setFromPoints(points);
+
+    if (orbitRef.current) {
+      orbitRef.current.geometry.dispose();
+      orbitRef.current.geometry = newGeometry;
+    }
+
+    orbitRef.current.rotation.x = Math.PI / 2;
+
+  }, [eccentricity, altitude])
 
 
 
@@ -293,13 +322,13 @@ function App() {
         </div>
 
         <div className="control-group">
-          <label>Simulation Speed: {satelliteSpeed}x</label>
+          <label>Simulation Speed: {simulation}x</label>
 
           <input
             type="range"
             min="3600"
             max="7200"
-            value={satelliteSpeed}
+            value={simulation}
             onChange={(e) =>
               setSatelliteSpeed(Number(e.target.value))
             }
@@ -314,6 +343,18 @@ function App() {
             max="2000"
             value={altitude}
             onChange={(e) => setAltitude(Number(e.target.value))}
+          />
+        </div>
+
+        <div>
+          <label>Eccentriciy: {eccentricity}</label>
+          <input
+            type="range"
+            min="0"
+            max="0.8"
+            step="0.01"
+            value={eccentricity}
+            onChange={(e) => setEccentricity(Number(e.target.value))}
           />
         </div>
 
