@@ -45,6 +45,8 @@ function App() {
     EARTH_MU * (2 / orbitRadiusKm - 1 / semiMajorAxis)
   );
 
+  const apogeeAltitude = ((1 + eccentricity) * semiMajorAxis) - EARTH_RADIUS_KM;
+
   const [orbitalVelocity, setOrbitalVelocity] = useState(initialVelocity);
 
 
@@ -380,6 +382,7 @@ function App() {
           />
         </div>
         <p>Current Altitude: {currentAltitude.toFixed(2)} km</p>   
+        <p>Apogee Altitude: {apogeeAltitude.toFixed(2)} km</p>
         <p>Orbital Velocity: {orbitalVelocity.toFixed(2)} km/s</p>
         <p>Orbital Period: {timePeriodMinutes.toFixed(2)} minutes</p>
         <p>Simulated Orbital Period: {simulatedOrbitTime.toFixed(2)} seconds</p>
