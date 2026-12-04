@@ -28,11 +28,12 @@ function App() {
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
   const [simulation, setSimulation] = useState(3600)
-  const [altitude, setAltitude] = useState(500);
+  const [perigeeAltitude, setPerigeeAltitude] = useState(500);
   const [eccentricity, setEccentricity] = useState(0);
+  const [currentAltitude, setCurrentAltitude] = useState(perigeeAltitude);
   
 
-  const orbitRadiusKm = altitude + EARTH_RADIUS_KM;
+  const orbitRadiusKm = perigeeAltitude + EARTH_RADIUS_KM;
 
 
   const semiMajorAxis = orbitRadiusKm / (1 - eccentricity);   //a
@@ -226,10 +227,12 @@ function App() {
 
         const velocity = Math.sqrt(
           EARTH_MU * (2 / r - 1 / semiMajorAxisRef.current));
+        const currentAltitude = r - EARTH_RADIUS_KM;  
 
         // Update dashboard every 0.2 seconds (5 times a second instead of 60 times per second)  
         if (clock.elapsedTime - lastVelocityUpdate >= 0.2) {
           setOrbitalVelocity(velocity);
+          setCurrentAltitude(currentAltitude);
           lastVelocityUpdate = clock.elapsedTime;
         }
 
@@ -314,7 +317,7 @@ function App() {
 
     orbitRef.current.rotation.x = Math.PI / 2;
 
-  }, [eccentricity, altitude])
+  }, [eccentricity, perigeeAltitude])
 
 
 
@@ -355,13 +358,13 @@ function App() {
         </div>
 
         <div>
-          <label>Altitude: {altitude} km</label>
+          <label>Perigee Altitude: {perigeeAltitude} km</label>
           <input
             type="range"
             min="200"
             max="2000"
-            value={altitude}
-            onChange={(e) => setAltitude(Number(e.target.value))}
+            value={perigeeAltitude}
+            onChange={(e) => setPerigeeAltitude(Number(e.target.value))}
           />
         </div>
 
@@ -376,7 +379,7 @@ function App() {
             onChange={(e) => setEccentricity(Number(e.target.value))}
           />
         </div>
-
+        <p>Current Altitude: {currentAltitude.toFixed(2)} km</p>   
         <p>Orbital Velocity: {orbitalVelocity.toFixed(2)} km/s</p>
         <p>Orbital Period: {timePeriodMinutes.toFixed(2)} minutes</p>
         <p>Simulated Orbital Period: {simulatedOrbitTime.toFixed(2)} seconds</p>
