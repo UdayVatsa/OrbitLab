@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as THREE from 'three';
@@ -31,7 +30,7 @@ function App() {
   const [perigeeAltitude, setPerigeeAltitude] = useState(500);
   const [eccentricity, setEccentricity] = useState(0);
   const [currentAltitude, setCurrentAltitude] = useState(perigeeAltitude);
-  
+
 
   const orbitRadiusKm = perigeeAltitude + EARTH_RADIUS_KM;
 
@@ -229,7 +228,7 @@ function App() {
 
         const velocity = Math.sqrt(
           EARTH_MU * (2 / r - 1 / semiMajorAxisRef.current));
-        const currentAltitude = r - EARTH_RADIUS_KM;  
+        const currentAltitude = r - EARTH_RADIUS_KM;
 
         // Update dashboard every 0.2 seconds (5 times a second instead of 60 times per second)  
         if (clock.elapsedTime - lastVelocityUpdate >= 0.2) {
@@ -345,20 +344,6 @@ function App() {
           />
         </div>
 
-        <div className="control-group">
-          <label>Simulation Speed: {simulation}x</label>
-
-          <input
-            type="range"
-            min="3600"
-            max="7200"
-            value={simulation}
-            onChange={(e) =>
-              setSimulation(Number(e.target.value))
-            }
-          />
-        </div>
-
         <div>
           <label>Perigee Altitude: {perigeeAltitude} km</label>
           <input
@@ -381,15 +366,47 @@ function App() {
             onChange={(e) => setEccentricity(Number(e.target.value))}
           />
         </div>
-        <p>Current Altitude: {currentAltitude.toFixed(2)} km</p>   
-        <p>Apogee Altitude: {apogeeAltitude.toFixed(2)} km</p>
-        <p>Orbital Velocity: {orbitalVelocity.toFixed(2)} km/s</p>
-        <p>Orbital Period: {timePeriodMinutes.toFixed(2)} minutes</p>
-        <p>Simulated Orbital Period: {simulatedOrbitTime.toFixed(2)} seconds</p>
+
+        <div className="control-group">
+          <label>Simulation Speed: {simulation}x</label>
+
+          <input
+            type="range"
+            min="3600"
+            max="7200"
+            value={simulation}
+            onChange={(e) =>
+              setSimulation(Number(e.target.value))
+            }
+          />
+        </div>
 
         <button onClick={() => setPause(prev => !prev)}>
           {pause ? "Resume" : "Pause"}
         </button>
+
+        <div className="telemetry">
+          <div className="stat">
+            <span className="stat-label">Current Altitude</span>
+            <span className="stat-value">{currentAltitude.toFixed(2)} km</span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Orbital Velocity</span>
+            <span className="stat-value">{orbitalVelocity.toFixed(2)} km/s</span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Apogee Altitude</span>
+            <span className="stat-value">{apogeeAltitude.toFixed(2)} km</span>
+          </div>
+          <div className="stat">
+            <span className="stat-label">Orbital Period</span>
+            <span className="stat-value">{timePeriodMinutes.toFixed(2)} min</span>
+          </div>
+          <div className="stat wide">
+            <span className="stat-label">Simulated Orbital Period</span>
+            <span className="stat-value">{simulatedOrbitTime.toFixed(2)} s</span>
+          </div>
+        </div>
       </div>
 
       <div className="simulation-view" ref={mountRef} />
