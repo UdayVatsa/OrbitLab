@@ -22,20 +22,29 @@ function App() {
 
 
 
+
+
+
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
   const [simulation, setSimulation] = useState(3600)
   const [altitude, setAltitude] = useState(500);
   const [eccentricity, setEccentricity] = useState(0);
+  
 
   const orbitRadiusKm = altitude + EARTH_RADIUS_KM;
-  const orbitalVelocity = Math.sqrt(EARTH_MU);
+
 
   const semiMajorAxis = orbitRadiusKm / (1 - eccentricity);   //a
   const specificAngularMomentum = Math.sqrt(EARTH_MU * semiMajorAxis * (1 - eccentricity ** 2)); //h
   const timePeriod = (2 * Math.PI) * Math.sqrt((semiMajorAxis) ** 3 / EARTH_MU);
   const timePeriodMinutes = timePeriod / 60;
   const simulatedOrbitTime = (timePeriodMinutes / 60) / (simulation / 3600);
+  const initialVelocity = Math.sqrt(
+    EARTH_MU * (2 / orbitRadiusKm - 1 / semiMajorAxis)
+  );
+
+  const [orbitalVelocity, setOrbitalVelocity] = useState(initialVelocity);
 
 
 
@@ -199,6 +208,7 @@ function App() {
     const clock = new THREE.Clock();
     let angle = 0;
     const earthAngularSpeed = 0.5;
+    let lastVelocityUpdate = 0;
 
 
     function animate() {
@@ -213,6 +223,15 @@ function App() {
         const rEllipse = r / EARTH_RADIUS_KM;
 
         const angularVelocity = specificAngularMomentumRef.current / (r ** 2);
+
+        const velocity = Math.sqrt(
+          EARTH_MU * (2 / r - 1 / semiMajorAxisRef.current));
+
+        // Update dashboard every 0.2 seconds (5 times a second instead of 60 times per second)  
+        if (clock.elapsedTime - lastVelocityUpdate >= 0.2) {
+          setOrbitalVelocity(velocity);
+          lastVelocityUpdate = clock.elapsedTime;
+        }
 
         angle += angularVelocity * delta * simulationRef.current
         satellite.position.x = rEllipse * Math.cos(angle);
@@ -330,7 +349,7 @@ function App() {
             max="7200"
             value={simulation}
             onChange={(e) =>
-              setSatelliteSpeed(Number(e.target.value))
+              setSimulation(Number(e.target.value))
             }
           />
         </div>
