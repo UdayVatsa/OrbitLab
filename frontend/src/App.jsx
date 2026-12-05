@@ -49,6 +49,21 @@ function App() {
   const [orbitalVelocity, setOrbitalVelocity] = useState(initialVelocity);
 
 
+  // Position vector
+  const positionRef = useRef({
+    x: perigeeAltitude + EARTH_RADIUS_KM,
+    y: 0,
+    z: 0
+  })
+
+  // Velocity vector
+  const velocityRef = useRef({
+    x: 0,
+    y: 0,
+    z: initialVelocity
+  })
+
+
 
   useEffect(() => {
 
@@ -206,6 +221,13 @@ function App() {
     const axesHelper = new THREE.AxesHelper(3);
     scene.add(axesHelper);
 
+    // Setting the initial position as (6371 + 500 = 6871 on +X axis)
+    satellite.position.set(
+      positionRef.current.x / EARTH_RADIUS_KM,
+      positionRef.current.y / EARTH_RADIUS_KM,
+      positionRef.current.z / EARTH_RADIUS_KM
+    );
+
     let animationId;
     const clock = new THREE.Clock();
     let angle = 0;
@@ -219,27 +241,69 @@ function App() {
 
       if (!PauseRef.current) {
 
-
         sphere.rotation.y += earthAngularSpeed * delta;
-        const r = (semiMajorAxisRef.current * (1 - eccentricityRef.current ** 2)) / (1 - (eccentricityRef.current * Math.cos(angle)));
-        const rEllipse = r / EARTH_RADIUS_KM;
 
-        const angularVelocity = specificAngularMomentumRef.current / (r ** 2);
+        const position = positionRef.current;
 
-        const velocity = Math.sqrt(
-          EARTH_MU * (2 / r - 1 / semiMajorAxisRef.current));
-        const currentAltitude = r - EARTH_RADIUS_KM;
+        // Calculating magnitude of the position vector
+        const r = Math.sqrt(position.x ** 2 +
+          position.y ** 2 +
+          position.z ** 2
+        );
 
-        // Update dashboard every 0.2 seconds (5 times a second instead of 60 times per second)  
+        // Calculating components of acceleration
+        const ax = -(EARTH_MU * position.x) / (r ** 3);
+        const ay = -(EARTH_MU * position.y) / (r ** 3);
+        const az = -(EARTH_MU * position.z) / (r ** 3);
+
+        // Updating the components of velocity as Vnew = Vold + a*t
+        const velocity = velocityRef.current;
+        velocity.x += ax * delta;
+        velocity.y += ay * delta;
+        velocity.z += az * delta;
+
+        // Update the position
+        position.x += velocity.x * delta;
+        position.y += velocity.y * delta;
+        position.z += velocity.z * delta;
+
+        // set the satellite's position
+        satellite.position.set(
+          position.x / EARTH_RADIUS_KM,
+          position.y / EARTH_RADIUS_KM,
+          position.z / EARTH_RADIUS_KM
+        );
+
+
+        // const r = (semiMajorAxisRef.current * (1 - eccentricityRef.current ** 2)) / (1 - (eccentricityRef.current * Math.cos(angle)));
+        // const rEllipse = r / EARTH_RADIUS_KM;
+
+        // const angularVelocity = specificAngularMomentumRef.current / (r ** 2);
+
+        // const velocity = Math.sqrt(
+        //   EARTH_MU * (2 / r - 1 / semiMajorAxisRef.current));
+        // const currentAltitude = r - EARTH_RADIUS_KM;
+
+        // Update dashboard every 0.2 seconds (5 times a second instead of 60 times per second) 
+
+        const speed = Math.sqrt(
+          velocity.x ** 2 +
+          velocity.y ** 2 +
+          velocity.z ** 2
+        );
+
+        const altitude = r - EARTH_RADIUS_KM;
+
+
         if (clock.elapsedTime - lastVelocityUpdate >= 0.2) {
-          setOrbitalVelocity(velocity);
-          setCurrentAltitude(currentAltitude);
+          setOrbitalVelocity(speed);
+          setCurrentAltitude(altitude);
           lastVelocityUpdate = clock.elapsedTime;
         }
 
-        angle += angularVelocity * delta * simulationRef.current
-        satellite.position.x = rEllipse * Math.cos(angle);
-        satellite.position.z = rEllipse * Math.sin(angle);
+        // angle += angularVelocity * delta * simulationRef.current
+        // satellite.position.x = rEllipse * Math.cos(angle);
+        // satellite.position.z = rEllipse * Math.sin(angle);
       }
       controls.update();
       renderer.render(scene, camera);
@@ -300,7 +364,7 @@ function App() {
 
       const angle = (i / 100) * Math.PI * 2;
 
-      const r = (semiMajorAxis * (1 - eccentricity ** 2)) / (1 - (eccentricity * Math.cos(angle)));
+      const r = (semiMajorAxis * (1 - eccentricity ** 2)) / (1 + (eccentricity * Math.cos(angle)));
       const rEllipse = r / EARTH_RADIUS_KM;
 
       const x = rEllipse * Math.cos(angle);
@@ -317,6 +381,22 @@ function App() {
     }
 
     orbitRef.current.rotation.x = Math.PI / 2;
+
+
+    // Updating positionRef and velocityRef
+    positionRef.current = {
+      x: perigeeAltitude + EARTH_RADIUS_KM,
+      y: 0,
+      z: 0
+    };
+
+    // Velocity vector
+    velocityRef.current = {
+      x: 0,
+      y: 0,
+      z: initialVelocity
+    };
+
 
   }, [eccentricity, perigeeAltitude])
 
