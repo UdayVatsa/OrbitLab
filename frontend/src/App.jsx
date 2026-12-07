@@ -18,6 +18,7 @@ function App() {
   const semiMajorAxisRef = useRef(500 + EARTH_RADIUS_KM);                   // a = rp / (1 - 0)
   const specificAngularMomentumRef = useRef(Math.sqrt(EARTH_MU * (500 + EARTH_RADIUS_KM))); // h with e = 0
   const eccentricityRef = useRef(0);
+  const specificOrbitalEnergyRef = useRef(0);
 
 
 
@@ -313,6 +314,10 @@ function App() {
           setOrbitalVelocity(speed);
           setCurrentAltitude(altitude);
           lastVelocityUpdate = clock.elapsedTime;
+          
+          // Validation
+          specificOrbitalEnergyRef.current = ((speed ** 2) / 2) - (EARTH_MU / r);
+          console.log(specificOrbitalEnergyRef.current.toFixed(4));
         }
 
         // angle += angularVelocity * delta * simulationRef.current
@@ -408,6 +413,21 @@ function App() {
       z: initialVelocity
     };
 
+    // performing Validation
+    const speed = Math.sqrt(
+      velocityRef.current.x ** 2 +
+      velocityRef.current.y ** 2 +
+      velocityRef.current.z ** 2
+    );
+
+    const position = Math.sqrt(
+      positionRef.current.x ** 2 +
+      positionRef.current.y ** 2 +
+      positionRef.current.z ** 2
+    );
+
+    specificOrbitalEnergyRef.current = ((speed ** 2) / 2) - (EARTH_MU / position);
+    console.log(specificOrbitalEnergyRef.current.toFixed(4));
 
 
 
