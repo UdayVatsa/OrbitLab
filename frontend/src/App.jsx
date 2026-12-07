@@ -298,15 +298,16 @@ function App() {
 
         const altitude = r - EARTH_RADIUS_KM;
 
-        const specificOrbitalEnergy = ((speed ** 2) / 2) - (EARTH_MU / r);
+        //Validation
+        // const specificOrbitalEnergy = ((speed ** 2) / 2) - (EARTH_MU / r);
 
-        const hx = (position.y * velocity.z) - (position.z * velocity.y)
+        // const hx = (position.y * velocity.z) - (position.z * velocity.y)
 
-        const hy = (position.z * velocity.x) - (position.x * velocity.z)
+        // const hy = (position.z * velocity.x) - (position.x * velocity.z)
 
-        const hz = (position.x * velocity.y) - (position.y * velocity.x)
+        // const hz = (position.x * velocity.y) - (position.y * velocity.x)
 
-        const h = Math.sqrt(hx ** 2 + hy ** 2 + hz ** 2);
+        // const h = Math.sqrt(hx ** 2 + hy ** 2 + hz ** 2);
 
 
 
@@ -318,8 +319,8 @@ function App() {
 
           // Validation
 
-          console.log("specificOrbitalEnergy: ", specificOrbitalEnergy.toFixed(4));
-          console.log("specific Angular Momentum: ", h.toFixed(4));
+          // console.log("specificOrbitalEnergy: ", specificOrbitalEnergy.toFixed(4));
+          // console.log("specific Angular Momentum: ", h.toFixed(4));
         }
 
       }
@@ -425,19 +426,21 @@ function App() {
       positionRef.current.z ** 2
     );
 
-    const specificOrbitalEnergy = ((speed ** 2) / 2) - (EARTH_MU / position);
-    console.log("specificOrbitalEnergy: ", specificOrbitalEnergy.toFixed(4));
+    // Validation
+
+    // const specificOrbitalEnergy = ((speed ** 2) / 2) - (EARTH_MU / position);
+    // console.log("specificOrbitalEnergy: ", specificOrbitalEnergy.toFixed(4));
 
 
-    const hx = (positionRef.current.y * velocityRef.current.z) - (positionRef.current.z * velocityRef.current.y)
+    // const hx = (positionRef.current.y * velocityRef.current.z) - (positionRef.current.z * velocityRef.current.y)
 
-    const hy = (positionRef.current.z * velocityRef.current.x) - (positionRef.current.x * velocityRef.current.y)
+    // const hy = (positionRef.current.z * velocityRef.current.x) - (positionRef.current.x * velocityRef.current.y)
 
-    const hz = (positionRef.current.x * velocityRef.current.y) - (positionRef.current.y * velocityRef.current.x)
+    // const hz = (positionRef.current.x * velocityRef.current.y) - (positionRef.current.y * velocityRef.current.x)
 
-    const h = Math.sqrt(hx ** 2 + hy ** 2 + hz ** 2);
+    // const h = Math.sqrt(hx ** 2 + hy ** 2 + hz ** 2);
 
-    console.log("specific Angular Momentum: ", h.toFixed(4));
+    // console.log("specific Angular Momentum: ", h.toFixed(4));
 
 
   }, [eccentricity, perigeeAltitude])
