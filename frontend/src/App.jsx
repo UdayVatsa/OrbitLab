@@ -16,9 +16,8 @@ function App() {
   const orbitRef = useRef(null);            // Three.js object, filled in the effect
   const satelliteAngularSpeedRef = useRef(0);
   const semiMajorAxisRef = useRef(500 + EARTH_RADIUS_KM);                   // a = rp / (1 - 0)
-  const specificAngularMomentumRef = useRef(Math.sqrt(EARTH_MU * (500 + EARTH_RADIUS_KM))); // h with e = 0
+
   const eccentricityRef = useRef(0);
-  const specificOrbitalEnergyRef = useRef(0);
 
 
 
@@ -34,7 +33,6 @@ function App() {
 
 
   const semiMajorAxis = orbitRadiusKm / (1 - eccentricity);   //a
-  const specificAngularMomentum = Math.sqrt(EARTH_MU * semiMajorAxis * (1 - eccentricity ** 2)); //h
   const timePeriod = (2 * Math.PI) * Math.sqrt((semiMajorAxis) ** 3 / EARTH_MU);
   const timePeriodMinutes = timePeriod / 60;
   const simulatedOrbitTime = (timePeriodMinutes / 60) / (simulation / 3600);
@@ -290,15 +288,6 @@ function App() {
         );
 
 
-        // const r = (semiMajorAxisRef.current * (1 - eccentricityRef.current ** 2)) / (1 - (eccentricityRef.current * Math.cos(angle)));
-        // const rEllipse = r / EARTH_RADIUS_KM;
-
-        // const angularVelocity = specificAngularMomentumRef.current / (r ** 2);
-
-        // const velocity = Math.sqrt(
-        //   EARTH_MU * (2 / r - 1 / semiMajorAxisRef.current));
-        // const currentAltitude = r - EARTH_RADIUS_KM;
-
         // Update dashboard every 0.2 seconds (5 times a second instead of 60 times per second) 
 
         const speed = Math.sqrt(
@@ -309,20 +298,30 @@ function App() {
 
         const altitude = r - EARTH_RADIUS_KM;
 
+        const specificOrbitalEnergy = ((speed ** 2) / 2) - (EARTH_MU / r);
+
+        const hx = (position.y * velocity.z) - (position.z * velocity.y)
+
+        const hy = (position.z * velocity.x) - (position.x * velocity.z)
+
+        const hz = (position.x * velocity.y) - (position.y * velocity.x)
+
+        const h = Math.sqrt(hx ** 2 + hy ** 2 + hz ** 2);
+
+
+
 
         if (clock.elapsedTime - lastVelocityUpdate >= 0.2) {
           setOrbitalVelocity(speed);
           setCurrentAltitude(altitude);
           lastVelocityUpdate = clock.elapsedTime;
-          
+
           // Validation
-          specificOrbitalEnergyRef.current = ((speed ** 2) / 2) - (EARTH_MU / r);
-          console.log(specificOrbitalEnergyRef.current.toFixed(4));
+
+          console.log("specificOrbitalEnergy: ", specificOrbitalEnergy.toFixed(4));
+          console.log("specific Angular Momentum: ", h.toFixed(4));
         }
 
-        // angle += angularVelocity * delta * simulationRef.current
-        // satellite.position.x = rEllipse * Math.cos(angle);
-        // satellite.position.z = rEllipse * Math.sin(angle);
       }
       controls.update();
       renderer.render(scene, camera);
@@ -377,7 +376,7 @@ function App() {
   useEffect(() => {
     const points = [];
     semiMajorAxisRef.current = semiMajorAxis;
-    specificAngularMomentumRef.current = specificAngularMomentum;
+
     eccentricityRef.current = eccentricity;
     for (let i = 0; i <= 100; i++) {
 
@@ -426,9 +425,19 @@ function App() {
       positionRef.current.z ** 2
     );
 
-    specificOrbitalEnergyRef.current = ((speed ** 2) / 2) - (EARTH_MU / position);
-    console.log(specificOrbitalEnergyRef.current.toFixed(4));
+    const specificOrbitalEnergy = ((speed ** 2) / 2) - (EARTH_MU / position);
+    console.log("specificOrbitalEnergy: ", specificOrbitalEnergy.toFixed(4));
 
+
+    const hx = (positionRef.current.y * velocityRef.current.z) - (positionRef.current.z * velocityRef.current.y)
+
+    const hy = (positionRef.current.z * velocityRef.current.x) - (positionRef.current.x * velocityRef.current.y)
+
+    const hz = (positionRef.current.x * velocityRef.current.y) - (positionRef.current.y * velocityRef.current.x)
+
+    const h = Math.sqrt(hx ** 2 + hy ** 2 + hz ** 2);
+
+    console.log("specific Angular Momentum: ", h.toFixed(4));
 
 
   }, [eccentricity, perigeeAltitude])
