@@ -59,6 +59,20 @@ function App() {
     z: initialVelocity
   })
 
+  // Reusable Function for RK-4
+  function calculateAcceleration(position) {
+    const r = Math.sqrt(
+      position.x ** 2 +
+      position.y ** 2 +
+      position.z ** 2
+    )
+    return {
+      x: -(EARTH_MU * position.x) / (r ** 3),
+      y: -(EARTH_MU * position.y) / (r ** 3),
+      z: -(EARTH_MU * position.z) / (r ** 3)
+    };
+  }
+
 
 
   useEffect(() => {
@@ -254,21 +268,138 @@ function App() {
             position.z ** 2
           );
 
-          // Calculating components of acceleration
-          const ax = -(EARTH_MU * position.x) / (r ** 3);
-          const ay = -(EARTH_MU * position.y) / (r ** 3);
-          const az = -(EARTH_MU * position.z) / (r ** 3);
+          // Semi-Implicit Euler Method
+          // // Calculating components of acceleration
+          // const ax = -(EARTH_MU * position.x) / (r ** 3);
+          // const ay = -(EARTH_MU * position.y) / (r ** 3);
+          // const az = -(EARTH_MU * position.z) / (r ** 3);
 
-          // Updating the components of velocity as Vnew = Vold + a*t
+          // // Updating the components of velocity as Vnew = Vold + a*t
 
-          velocity.x += ax * physicsTimeStep;
-          velocity.y += ay * physicsTimeStep;
-          velocity.z += az * physicsTimeStep;
+          // velocity.x += ax * physicsTimeStep;
+          // velocity.y += ay * physicsTimeStep;
+          // velocity.z += az * physicsTimeStep;
 
-          // Update the position
-          position.x += velocity.x * physicsTimeStep;
-          position.y += velocity.y * physicsTimeStep;
-          position.z += velocity.z * physicsTimeStep;
+          // // Update the position
+          // position.x += velocity.x * physicsTimeStep;
+          // position.y += velocity.y * physicsTimeStep;
+          // position.z += velocity.z * physicsTimeStep;
+
+          const k1 = {
+            position: { ...velocity }, // represents rate of change of positon. The properties of velocity variable are copied to position
+            velocity: calculateAcceleration(position)   // represents rate of change of velocity
+          }
+
+          // Estimating satellite's midpoint position
+          // at t = 0.25
+          const midPointPosition1 = {
+            x: position.x + k1.position.x * 0.25,
+            y: position.y + k1.position.y * 0.25,
+            z: position.z + k1.position.z * 0.25
+
+          }
+
+          const midPointVelocity1 = {
+            x: velocity.x + k1.velocity.x * 0.25,
+            y: velocity.y + k1.velocity.y * 0.25,
+            z: velocity.z + k1.velocity.z * 0.25
+
+          }
+
+
+          const k2 = {
+            position: { ...midPointVelocity1 }, // represents rate of change of positon. The properties of velocity variable are copied to position
+            velocity: calculateAcceleration(midPointPosition1)   // represents rate of change of velocity
+          }
+
+          // Estimating satellite's midpoint position
+          // at t = 0.25
+          const midPointPosition2 = {
+            x: position.x + k2.position.x * 0.25,
+            y: position.y + k2.position.y * 0.25,
+            z: position.z + k2.position.z * 0.25
+
+          }
+
+          const midPointVelocity2 = {
+            x: velocity.x + k2.velocity.x * 0.25,
+            y: velocity.y + k2.velocity.y * 0.25,
+            z: velocity.z + k2.velocity.z * 0.25
+
+          }
+
+
+          const k3 = {
+            position: { ...midPointVelocity2 }, // represents rate of change of positon. The properties of velocity variable are copied to position
+            velocity: calculateAcceleration(midPointPosition2)   // represents rate of change of velocity
+          }
+
+          // Estimating satellite's position
+          // at t = 0.5
+          const midPointPosition3 = {
+            x: position.x + k3.position.x * 0.5,
+            y: position.y + k3.position.y * 0.5,
+            z: position.z + k3.position.z * 0.5
+
+          }
+
+          const midPointVelocity3 = {
+            x: velocity.x + k3.velocity.x * 0.5,
+            y: velocity.y + k3.velocity.y * 0.5,
+            z: velocity.z + k3.velocity.z * 0.5
+
+          }
+
+          const k4 = {
+            position: { ...midPointVelocity3 }, // represents rate of change of positon. The properties of velocity variable are copied to position
+            velocity: calculateAcceleration(midPointPosition3)   // represents rate of change of velocity
+          }
+
+          position.x += (physicsTimeStep / 6) * (
+            k1.position.x +
+            2 * k2.position.x +
+            2 * k3.position.x +
+            k4.position.x
+          );
+
+          position.y += (physicsTimeStep / 6) * (
+            k1.position.y +
+            2 * k2.position.y +
+            2 * k3.position.y +
+            k4.position.y
+          );
+
+          position.z += (physicsTimeStep / 6) * (
+            k1.position.z +
+            2 * k2.position.z +
+            2 * k3.position.z +
+            k4.position.z
+          );
+
+
+          velocity.x += (physicsTimeStep / 6) * (
+            k1.velocity.x +
+            2 * k2.velocity.x +
+            2 * k3.velocity.x +
+            k4.velocity.x
+          );
+
+          velocity.y += (physicsTimeStep / 6) * (
+            k1.velocity.y +
+            2 * k2.velocity.y +
+            2 * k3.velocity.y +
+            k4.velocity.y
+          );
+
+          velocity.z += (physicsTimeStep / 6) * (
+            k1.velocity.z +
+            2 * k2.velocity.z +
+            2 * k3.velocity.z +
+            k4.velocity.z
+          );
+
+
+
 
           physicsAccumulator -= physicsTimeStep;
         }
