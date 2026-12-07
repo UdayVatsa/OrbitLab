@@ -21,12 +21,9 @@ function App() {
 
 
 
-
-
-
   const [inclination, setInclination] = useState(30);
   const [pause, setPause] = useState(false);
-  const [simulation, setSimulation] = useState(3600)
+  const [simulation, setSimulation] = useState(600)
   const [perigeeAltitude, setPerigeeAltitude] = useState(500);
   const [eccentricity, setEccentricity] = useState(0);
   const [currentAltitude, setCurrentAltitude] = useState(perigeeAltitude);
@@ -51,7 +48,7 @@ function App() {
 
   // Position vector
   const positionRef = useRef({
-    x: perigeeAltitude + EARTH_RADIUS_KM,
+    x: orbitRadiusKm,
     y: 0,
     z: 0
   })
@@ -234,6 +231,8 @@ function App() {
     const earthAngularSpeed = 0.5;
     let lastVelocityUpdate = 0;
 
+    let physicsAccumulator = 0;
+    const physicsTimeStep = 0.5;
 
     function animate() {
       animationId = requestAnimationFrame(animate);
@@ -242,36 +241,51 @@ function App() {
       if (!PauseRef.current) {
 
         sphere.rotation.y += earthAngularSpeed * delta;
+        //physicsAccumulator += delta * simulationRef.current;
+        physicsAccumulator += Math.min(delta, 0.1) * simulationRef.current;
 
         const position = positionRef.current;
-
-        // Calculating magnitude of the position vector
-        const r = Math.sqrt(position.x ** 2 +
-          position.y ** 2 +
-          position.z ** 2
-        );
-
-        // Calculating components of acceleration
-        const ax = -(EARTH_MU * position.x) / (r ** 3);
-        const ay = -(EARTH_MU * position.y) / (r ** 3);
-        const az = -(EARTH_MU * position.z) / (r ** 3);
-
-        // Updating the components of velocity as Vnew = Vold + a*t
         const velocity = velocityRef.current;
-        velocity.x += ax * delta;
-        velocity.y += ay * delta;
-        velocity.z += az * delta;
 
-        // Update the position
-        position.x += velocity.x * delta;
-        position.y += velocity.y * delta;
-        position.z += velocity.z * delta;
+        while (physicsAccumulator >= physicsTimeStep) {
+
+          // Calculating magnitude of the position vector
+          const r = Math.sqrt(position.x ** 2 +
+            position.y ** 2 +
+            position.z ** 2
+          );
+
+          // Calculating components of acceleration
+          const ax = -(EARTH_MU * position.x) / (r ** 3);
+          const ay = -(EARTH_MU * position.y) / (r ** 3);
+          const az = -(EARTH_MU * position.z) / (r ** 3);
+
+          // Updating the components of velocity as Vnew = Vold + a*t
+
+          velocity.x += ax * physicsTimeStep;
+          velocity.y += ay * physicsTimeStep;
+          velocity.z += az * physicsTimeStep;
+
+          // Update the position
+          position.x += velocity.x * physicsTimeStep;
+          position.y += velocity.y * physicsTimeStep;
+          position.z += velocity.z * physicsTimeStep;
+
+          physicsAccumulator -= physicsTimeStep;
+        }
+
 
         // set the satellite's position
         satellite.position.set(
           position.x / EARTH_RADIUS_KM,
           position.y / EARTH_RADIUS_KM,
           position.z / EARTH_RADIUS_KM
+        );
+
+        const r = Math.sqrt(
+          position.x ** 2 +
+          position.y ** 2 +
+          position.z ** 2
         );
 
 
@@ -382,20 +396,19 @@ function App() {
 
     orbitRef.current.rotation.x = Math.PI / 2;
 
-
-    // Updating positionRef and velocityRef
     positionRef.current = {
-      x: perigeeAltitude + EARTH_RADIUS_KM,
+      x: orbitRadiusKm,
       y: 0,
       z: 0
     };
 
-    // Velocity vector
     velocityRef.current = {
       x: 0,
       y: 0,
       z: initialVelocity
     };
+
+
 
 
   }, [eccentricity, perigeeAltitude])
@@ -452,8 +465,8 @@ function App() {
 
           <input
             type="range"
-            min="3600"
-            max="7200"
+            min="600"
+            max="3600"
             value={simulation}
             onChange={(e) =>
               setSimulation(Number(e.target.value))
