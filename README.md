@@ -10,7 +10,7 @@ It's still a work in progress, and this README describes how things are right no
 
 **Live demo:** [orbit-lab-eight.vercel.app](https://orbit-lab-eight.vercel.app). Nothing to install.
 
-**Build log:** I'm writing up how it was built as I go, in a three-part series. (Link coming once it's published.)
+**Build log:** I'm writing up how it was built as I go, in a three-part series: [Building OrbitLab](https://udayvatsa.github.io/orbitlab-blog/).
 
 To run it yourself, you'll need [Node.js](https://nodejs.org/) installed.
 
