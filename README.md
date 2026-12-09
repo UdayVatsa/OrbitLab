@@ -8,7 +8,11 @@ It's still a work in progress, and this README describes how things are right no
 
 ## Try it
 
-You'll need [Node.js](https://nodejs.org/) installed.
+**Live demo:** [orbit-lab-eight.vercel.app](https://orbit-lab-eight.vercel.app). Nothing to install.
+
+**Build log:** I'm writing up how it was built as I go, in a three-part series. (Link coming once it's published.)
+
+To run it yourself, you'll need [Node.js](https://nodejs.org/) installed.
 
 ```bash
 git clone https://github.com/UdayVatsa/OrbitLab.git
